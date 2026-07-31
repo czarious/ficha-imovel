@@ -1,99 +1,91 @@
-# Zillow BR — Ficha Técnica de Imóveis
+# Ficha Técnica de Imóveis
 
-Proptech imobiliária com ficha técnica profunda de imóveis.
-Duas partes: **Ficha** (`f-ficha.html`) — formulário que exporta Excel — e **Portal** (`index.html`) — importa os Excel, armazena no Google Drive, exibe com filtros.
+Proptech imobiliária para captação e consulta de imóveis com ficha técnica profunda. Projeto pessoal em produção desde Maio/2026, utilizado por parceiros corretores em Ribeirão Preto/SP.
 
-Sem build, sem package manager, sem framework. HTML + CSS + JS puro via CDN.
-
----
-
-## 1. Pré-requisitos — o que instalar após formatar
-
-| Software | Para que serve | Como obter |
-|---|---|---|
-| **Node.js** (LTS) | Base para o Claude Code CLI | https://nodejs.org |
-| **Claude Code CLI** | Sessões de desenvolvimento assistido | `npm install -g @anthropic-ai/claude-code` |
-| **VS Code** | Editor + servidor local | https://code.visualstudio.com |
-| **Extensão Live Server** | Testar o site localmente sem build | VS Code → Extensions → `ritwick.dey.liveserver` |
-| **GitHub Desktop** | Commits e push sem linha de comando | https://desktop.github.com |
-| **Obsidian** | Backlog, histórico e decisões de arquitetura | https://obsidian.md (vault sincroniza via Google Drive) |
-
-### Obsidian MCP — atenção na versão
-Após instalar o Obsidian, instalar o servidor MCP na versão **fixada 2025.7.1**.
-Versões mais novas quebram o parâmetro `roots` e o MCP para de funcionar.
-Setup via `.bat` global — ver `reference_obsidian_mcp.md` na memória do Claude (`C:\Users\cesar\.claude\projects\...\memory\`).
+**Demo ao vivo:** [czarious.github.io/ficha-imovel](https://czarious.github.io/ficha-imovel/)
 
 ---
 
-## 2. Como rodar localmente
+## O que é
 
-1. Clonar o repositório via GitHub Desktop
-2. Abrir a pasta no VS Code
-3. Clicar com botão direito em `f-ficha.html` ou `index.html` → **Open with Live Server**
-4. O navegador abre em `http://127.0.0.1:5500/` — pronto para testar
+Duas partes integradas sem backend próprio:
 
-> **Nunca abrir os arquivos HTML diretamente no navegador** (ex.: `file:///...`).
-> Os `fetch()` locais (domínios, dados de teste) falham por política de CORS do browser.
+**Ficha de Coleta** (`f-ficha.html`) — formulário com 100+ campos organizados por categoria (localização, cômodos, áreas, infraestrutura, custos, dados jurídicos). Calcula áreas automaticamente, geocodifica o endereço via CEP e exporta para `.xlsx` com nome padronizado.
+
+**Portal de Consulta** (`index.html`) — importa os Excel, armazena no Google Drive via API, exibe os imóveis com filtros em cascata, busca livre, mapa interativo e integração WhatsApp.
 
 ---
 
-## 3. Boas práticas antes de começar
+## Funcionalidades
 
-- **Ler `CLAUDE.md` e `DEPS.md`** no início de cada sessão — contêm o estado atual do projeto, versões e decisões de arquitetura
-- **Nunca editar `js/g-config.js`** sem instrução explícita — é a fonte única de credenciais e constantes do app
-- **Nunca editar `dados/config-teste.js`** antes de commitar — `DADOS_TESTE = true` é o estado permanente de desenvolvimento; alterar antes do commit sobe o flag errado para produção
-- **Não recarregar o portal online durante testes** — cada carregamento de `index.html` ou `p-imovel.html` consome quota da Drive API; usar sempre o Live Server local
-- **Commit e push sempre pelo GitHub Desktop** — nunca automático; sempre revisar o diff antes
+### Ficha de coleta
+- 100+ campos com accordion por categoria, tooltips com definições técnicas (ABNT NBR 12.721, Lei nº 4.591/64)
+- Cálculo automático de área total em tempo real com comprovante visível
+- Cômodos dinâmicos sem limite — adicionar/remover com numeração automática e cache de dados
+- Suporte a suítes: banheiro interno com campos específicos ao marcar "É suíte"
+- Edificações separadas para imóveis rurais/industriais (chácara, galpão, prédio)
+- Geocodificação automática ao digitar CEP (Nominatim/OSM)
+- Exporta `FT_{CEP}_{Numero}_{Complemento}.xlsx` — padrão de contrato com parceiros
+
+### Portal de consulta
+- Importação com validação 6-check e deduplicação por chave composta (CEP + Número + Complemento)
+- Modal de conflito ao importar imóvel já existente — atualizar ou cancelar
+- Filtros em cascata: estado → cidade → tipo → cômodos mínimos → modalidade
+- Busca livre em tempo real por rua, bairro, cidade ou CEP
+- Mapa interativo com PIN via Leaflet + OpenStreetMap (sem chave de API)
+- Botão WhatsApp flutuante com mensagem pré-preenchida com endereço
+- Compartilhamento por link direto para ficha de detalhe
+- Changelog versionado embutido no próprio app
 
 ---
 
-## 4. Estrutura rápida do projeto
+## Arquitetura
 
 ```
-raiz/
-  f-ficha.html          ← formulário de coleta de dados (exporta Excel)
-  index.html            ← portal: lista de imóveis com filtros
-  p-imovel.html         ← portal: ficha de detalhe de um imóvel
-  cadastro.html         ← portal: tutorial + importação de Excel
-  g-changelog.html      ← changelog unificado (ficha + portal)
+Ficha (f-ficha.html)
+  └─ exporta → FT_CEP_Num_Comp.xlsx
 
-  js/
-    g-config.js         ← constantes globais (credenciais, IDs) — PROTEGIDO
-    g-versao.js         ← versões + changelogs + RASCUNHO dos agentes
-    g-menu.js           ← sidebar injetada via IIFE em todas as páginas
-    g-definicoes.js     ← glossário de termos imobiliários (tooltips)
-    g-geo.js            ← geocodificação via Nominatim/OSM
-    p-storage.js        ← Drive API: list, upload, download, delete
-    p-parser.js         ← validação e parse do Excel
-    p-render.js         ← renderização da ficha de detalhe
-    p-cards.js          ← renderização dos cards no portal
-    p-filtros.js        ← filtragem em memória
-    p-import.js         ← pipeline completo de importação
-    p-ui.js             ← toasts e modais
-    p-mapa.js           ← mapa + PIN via Leaflet/OSM
-    p-acoes.js          ← copiar link, WhatsApp, excluir
+Importação (cadastro.html)
+  ├─ parse + validação (p-parser.js)
+  ├─ deduplicação
+  └─ salva no Google Drive (p-storage.js)
 
-  css/
-    g-global.css        ← sidebar CSS + design tokens
-    p-style.css         ← estilos do portal
+Portal (index.html)
+  ├─ carrega imóveis do Drive (API pública, sem login)
+  ├─ filtragem em memória (p-filtros.js)
+  └─ cards (p-cards.js)
 
-  dados/
-    config-teste.js     ← flag DADOS_TESTE (true/false) — PROTEGIDO
-    imoveis-teste.json  ← dados fictícios para teste local
-
-  dominios/
-    f-dominios.json     ← fonte única de dropdowns e atributos — PROTEGIDO
-
-  .claude/
-    agents/             ← subagentes: censor (revisor) e terminus (commit/push)
+Detalhe (p-imovel.html)
+  ├─ render completo (p-render.js)
+  ├─ mapa Leaflet/OSM (p-mapa.js)
+  └─ ações: link, WhatsApp, excluir
 ```
 
-**Prefixos:** `f-` = ficha · `p-` = portal · `g-` = compartilhado
+**Google Drive como banco de dados:** cada imóvel é um `.xlsx` público na Drive. Portal lê via API Key (sem login), importação escreve via OAuth 2.0. Elimina backend, infraestrutura e custos de hospedagem.
 
 ---
 
-## Links
+## Tech stack
 
-- Repositório: https://github.com/czarious/ficha-imovel
-- GitHub Pages (produção): https://czarious.github.io/ficha-imovel/
-- Documentação interna: `CLAUDE.md` (contexto e regras) · `DEPS.md` (referência técnica) · `BUGS.md` (catálogo de regressão)
+| Camada | Tecnologia |
+|---|---|
+| Frontend | HTML + CSS + JavaScript puro (sem framework, sem build) |
+| Excel | SheetJS (CDN) |
+| Mapa | Leaflet + OpenStreetMap + Nominatim |
+| Armazenamento | Google Drive API v3 + OAuth 2.0 |
+| Deploy | GitHub Pages |
+
+14 módulos JavaScript organizados por prefixo: `f-` (ficha) · `p-` (portal) · `g-` (compartilhado).
+
+---
+
+## Como rodar localmente
+
+1. Clonar o repositório
+2. Abrir no VS Code
+3. Botão direito em `f-ficha.html` ou `index.html` → **Open with Live Server**
+4. Acessar `http://127.0.0.1:5500/`
+
+> Abrir os arquivos diretamente no navegador (`file:///...`) não funciona — os `fetch()` locais falham por CORS.
+
+Por padrão o modo teste está ativo (`DADOS_TESTE = true` em `dados/config-teste.js`), carregando dados fictícios locais sem consumir quota da Drive API.

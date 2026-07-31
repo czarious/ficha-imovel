@@ -99,6 +99,7 @@ César preenche o formulário (f-ficha.html)
 | `js/g-config.js` | Fonte única de verdade: Drive folder ID, API key, Client ID, constantes do app |
 | `js/g-versao.js` | `VERSAO_PORTAL` + `VERSAO_ATUAL` + changelogs + `abrirChangelog()` / `abrirChangelogPortal()` |
 | `js/g-geo.js` | `geocodificarEndereco(endereço)` → `{lat,lng}` via Nominatim/OSM (adapter trocável) |
+| `js/g-definicoes.js` | 13 termos técnicos imobiliários (ABNT NBR 12.721, Lei nº 4.591/64); `getDefPorLabel(label)` retorna definição; usado por tooltips na ficha e portal |
 
 Todas as páginas estão na raiz do repo, então todas usam:
 ```html
@@ -135,6 +136,7 @@ O Excel é o contrato de dados entre Ficha e Portal. O parser (`p-parser.js`) ex
 | `Imóvel` | `Localização` | `imovel.grupos['Localização']` **+ atalho** `imovel.localizacao` |
 | `Imóvel` | `Informações Técnicas` | `imovel.grupos['Informações Técnicas']` |
 | `Imóvel` | qualquer outro | `imovel.grupos[Grupo]` — **dinâmico, sem alterar código** |
+| `[Edificação]` | qualquer | marcador de início de edificação → `imovel.edificacoes[]` (v0.7.7); cômodos seguintes pertencem à edificação até o próximo marcador |
 | qualquer outro | qualquer | `imovel.comodos[]` (agrupados por cômodo e grupo) |
 
 **`imovel.localizacao`** é mantido como atalho interno para `grupos['Localização']` — usado por geocodificação, cards e detecção de duplicata. Não exibir diretamente na UI; usar sempre `imovel.grupos`.
