@@ -20,9 +20,7 @@ Sem build, sem package manager, sem framework. HTML + CSS + JS puro via CDN.
 
 ## Sobre o César
 
-Engenheiro Civil, Ribeirão Preto/SP. Perfil híbrido: engenharia + processos + dados.
-Não é desenvolvedor de formação — aprendeu desenvolvendo este projeto.
-**Inclua dicas de aprendizado ao longo do trabalho** (aprende por osmose).
+Perfil geral e dicas de aprendizado: `~/.claude/CLAUDE.md`. Aprendeu a programar desenvolvendo este projeto.
 
 Nível técnico:
 - HTML/CSS/JS: leitura e edição guiada — intermediário
@@ -33,12 +31,10 @@ Nível técnico:
 
 - **Apresente o raciocínio antes de executar e aguarde confirmação**
 - Um arquivo por vez — aguarde confirmação antes do próximo
-- Textos para copiar sempre em bloco de código (` ``` `)
 - Verifique referências cruzadas antes de entregar qualquer arquivo
 - **Revisão de feature/correção = a varredura de sempre + `BUGS.md`:** mantém o que já era feito (bugs de interface/lógica, referências cruzadas entre arquivos, dead code/dados órfãos) e **acrescenta** o `BUGS.md` nas duas pontas — no **início**, rodar o "Como verificar" de cada entrada contra o código tocado (pegar regressão); no **fim**, registrar bug novo (mesmo se já corrigido). O `BUGS.md` é incremento, não substitui a revisão. Edição pontual (sem revisão) não precisa.
 - **Verificação "feito na mão" (parte da verificação, após implementar cada parte):** pegar um exemplo concreto, calcular/prever o resultado **na mão** e conferir se é exatamente isso que sai no site — valor certo, no **local certo**, com a **variável certa**. Não parar no caso feliz: cobrir **todas as possibilidades** do que foi mexido — cada tipo de imóvel, cada modalidade, cada campo novo, um a um (ex.: campo de área → conferir Apartamento, Lote, Chácara, Galpão… e bater cada um com o cálculo manual). Campo novo: confirmar que aparece no lugar certo e lê a variável certa.
 - Indique o destino no topo de cada arquivo: `<!-- DESTINO: pasta/arquivo.html -->`
-- Respostas diretas e sem enrolação
 - Nunca atualize o Obsidian sem mostrar o conteúdo antes e aguardar aprovação
 
 ## Agentes — Papéis e Contratos
@@ -63,7 +59,7 @@ Nível técnico:
 > `DADOS_TESTE = true` é o estado permanente — sócios usam o portal com dados de teste.
 > Nunca alterar `dados/config-teste.js` antes de commitar.
 
-1. Edições feitas localmente em `G:\Meu Drive\GitHub\ficha-imovel`
+1. Edições feitas localmente em `C:\dev\GitHub\ficha-imovel`
 2. César abre os arquivos editados pelo **Live Server do VS Code** (botão direito → Open with Live Server) para confirmar visualmente que os fixes/features funcionam
 3. Após confirmação do César → commit + push
 4. GitHub Pages atualiza automaticamente após o push — esse é o "live" para usuários finais
@@ -247,3 +243,7 @@ Decisões importantes documentadas lá (ainda não implementadas):
 ## Design Tokens
 
 Ver **DEPS.md Section 7** — tokens CSS e breakpoints.
+
+## Acessos
+
+Senhas, logins e dados pessoais/da empresa do César: `G:\Meu Drive\Claude\projetos-claude-cesar\acessos.md`. Usar só se o César pedir, ou se o Claude perguntar e ele aceitar.
