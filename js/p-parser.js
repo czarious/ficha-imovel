@@ -1,4 +1,4 @@
-/* arquivo: p-parser.js | versao: 0.7.7 */
+/* arquivo: p-parser.js | versao: 0.7.9 */
 /* ============================================================
    p-parser.js — Leitura e validação do arquivo .xlsx gerado pela Ficha Técnica
    Depende de: SheetJS (XLSX) carregado antes deste arquivo
@@ -115,18 +115,22 @@ function parsearExcel(arquivo) {
  * @returns {Object}
  */
 function montarObjetoImovel(linhas) {
+  /* Chaves vêm da planilha: dicionário sem protótipo impede que um nome
+     de coluna altere os objetos internos do JavaScript. */
+  const dicionario = () => Object.create(null);
+
   const imovel = {
     id:          null,
-    anunciante:  {},
-    grupos:      {},   // dados do Imóvel agrupados dinamicamente pela coluna Grupo
-    localizacao: {},   // atalho para grupos['Localização'] — uso interno (cards, geocod., dedup.)
+    anunciante:  dicionario(),
+    grupos:      dicionario(),   // dados do Imóvel agrupados dinamicamente pela coluna Grupo
+    localizacao: dicionario(),   // atalho para grupos['Localização'] — uso interno (cards, geocod., dedup.)
     comodos:     [],
     importadoEm: new Date().toISOString()
   };
 
-  const mapaComodos  = {};
+  const mapaComodos  = dicionario();
   const ordemComodos = [];
-  const ordemGrupos  = {};
+  const ordemGrupos  = dicionario();
   let edAtual = null;
   const edMaps = {};
 
@@ -146,7 +150,7 @@ function montarObjetoImovel(linhas) {
         const ed = { nome: colB, comodos: [] };
         imovel.edificacoes.push(ed);
         edAtual = ed;
-        edMaps[imovel.edificacoes.length - 1] = { mapaComodos: {}, ordemComodos: [], ordemGrupos: {} };
+        edMaps[imovel.edificacoes.length - 1] = { mapaComodos: dicionario(), ordemComodos: [], ordemGrupos: dicionario() };
       }
       continue;
     }
@@ -163,7 +167,7 @@ function montarObjetoImovel(linhas) {
 
     /* ---- 2. Imóvel — roteia dinamicamente pelo Grupo ---- */
     if (colA === 'Imóvel' || colA === 'Imovel') {
-      if (!imovel.grupos[colB]) imovel.grupos[colB] = {};
+      if (!imovel.grupos[colB]) imovel.grupos[colB] = dicionario();
       imovel.grupos[colB][colC] = valor;
       if (colB === 'Localização' || colB === 'Localizacao') {
         imovel.localizacao[colC] = valor;
@@ -178,13 +182,13 @@ function montarObjetoImovel(linhas) {
     const mapa  = edIdx >= 0 ? edMaps[edIdx] : { mapaComodos, ordemComodos, ordemGrupos };
 
     if (!mapa.mapaComodos[nomeComodo]) {
-      mapa.mapaComodos[nomeComodo] = {};
+      mapa.mapaComodos[nomeComodo] = dicionario();
       mapa.ordemComodos.push(nomeComodo);
       mapa.ordemGrupos[nomeComodo] = [];
     }
 
     if (!mapa.mapaComodos[nomeComodo][nomeGrupo]) {
-      mapa.mapaComodos[nomeComodo][nomeGrupo] = {};
+      mapa.mapaComodos[nomeComodo][nomeGrupo] = dicionario();
       mapa.ordemGrupos[nomeComodo].push(nomeGrupo);
     }
 

@@ -1,7 +1,7 @@
-/* arquivo: p-render.js | versao: 0.7.8 */
+/* arquivo: p-render.js | versao: 0.7.9 */
 /* ============================================================
    p-render.js — Renderização da ficha técnica completa (p-imovel.html)
-   Depende de: p-ui.js (formatarData, formatarEndereco)
+   Depende de: p-ui.js (formatarData, formatarEndereco, escaparHTML)
    ============================================================ */
 
 function renderizarFicha(imovel) {
@@ -27,12 +27,12 @@ function renderizarFicha(imovel) {
 
   let html = `
     <header class="ficha-cabecalho">
-      <h1 class="ficha-titulo">${loc['Rua'] || 'Imóvel'}, ${loc['Número'] || loc['Numero'] || ''}</h1>
+      <h1 class="ficha-titulo">${escaparHTML(loc['Rua'] || 'Imóvel')}, ${escaparHTML(loc['Número'] || loc['Numero'])}</h1>
       <p class="ficha-subtitulo">
-        ${loc['Cidade'] || ''}${loc['Estado'] ? ', ' + loc['Estado'] : ''}
-        ${loc['CEP'] ? '&nbsp;·&nbsp; CEP ' + loc['CEP'] : ''}
+        ${escaparHTML(loc['Cidade'])}${loc['Estado'] ? ', ' + escaparHTML(loc['Estado']) : ''}
+        ${loc['CEP'] ? '&nbsp;·&nbsp; CEP ' + escaparHTML(loc['CEP']) : ''}
       </p>
-      ${loc['Complemento'] ? `<p class="ficha-complemento">${loc['Complemento']}</p>` : ''}
+      ${loc['Complemento'] ? `<p class="ficha-complemento">${escaparHTML(loc['Complemento'])}</p>` : ''}
       <span class="ficha-importado">📅 Importado em ${formatarData(imovel.importadoEm, 'longo')}</span>
     </header>`;
 
@@ -80,7 +80,7 @@ function renderEdificacoes(edificacoes) {
   const containers = edificacoes.map((ed, i) => {
     const titulo    = ed.nome || `Edificação ${i + 1}`;
     const areaConstr = ed['Área construída (m²)'];
-    const areaTag   = areaConstr ? `<span class="ed-area-tag">🏗 ${areaConstr} m²</span>` : '';
+    const areaTag   = areaConstr ? `<span class="ed-area-tag">🏗 ${escaparHTML(areaConstr)} m²</span>` : '';
     const comodosHTML = (ed.comodos && ed.comodos.length > 0)
       ? `<div class="ed-comodos-lista">${ed.comodos.map((c, idx) => renderComodoAccordion(c, idx)).join('')}</div>`
       : '';
@@ -148,7 +148,7 @@ function renderTabelaResumo(comodos) {
     return `
       <tr class="resumo-linha">
         <td class="resumo-nome">${escaparHTML(c.nome)}</td>
-        <td class="resumo-area">${area ? area + ' m²' : '—'}</td>
+        <td class="resumo-area">${area ? escaparHTML(area) + ' m²' : '—'}</td>
       </tr>`;
   }).join('');
 
@@ -247,9 +247,10 @@ function renderGruposImovel(imovel) {
 
     const icone = ICONES_GRUPO[grupo] || '📋';
     const idSec = 'grupo-' + grupo.toLowerCase()
-      .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-');
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-]/g, ''); /* vira id e argumento de onclick: só caracteres seguros */
 
-    html += renderSecaoAccordion(idSec, `${icone} ${grupo}`,
+    html += renderSecaoAccordion(idSec, `${icone} ${escaparHTML(grupo)}`,
       `<div class="ficha-tabela-grupo">
         <table class="ficha-tabela">
           ${entradas.map(([k, v]) => renderAtributoTabela(k, v)).join('')}
@@ -314,7 +315,7 @@ function renderComodoAccordion(comodo, idx) {
       <div class="comodo-cabecalho comodo-toggle" onclick="toggleComodoFicha('${idComodo}')">
         <div class="comodo-cabecalho-left">
           <h3 class="comodo-nome">${escaparHTML(comodo.nome)}</h3>
-          ${area ? `<span class="comodo-area-badge">${area} m²</span>` : ''}
+          ${area ? `<span class="comodo-area-badge">${escaparHTML(area)} m²</span>` : ''}
         </div>
         <span class="comodo-arrow-ficha ${aberto ? 'aberto' : ''}" id="arrow-${idComodo}">▾</span>
       </div>
@@ -337,7 +338,7 @@ function toggleComodoFicha(idComodo) {
    HELPERS
    ================================================================ */
 function renderAtributoTabela(chave, valor) {
-  let valorFormatado = valor;
+  let valorFormatado = escaparHTML(valor);
   if (valor === 'Sim') valorFormatado = '<span style="color:var(--verde);font-weight:700;">✓ Sim</span>';
   else if (valor === 'Não' || valor === 'Nao') valorFormatado = '<span style="color:var(--texto-fraco);">✗ Não</span>';
   else if (chave.includes('(R$') && valor && !isNaN(parseFloat(valor)))
@@ -352,7 +353,7 @@ function renderAtributoTabela(chave, valor) {
 }
 
 function renderAtributo(chave, valor) {
-  let valorFormatado = valor;
+  let valorFormatado = escaparHTML(valor);
   if (valor === 'Sim') valorFormatado = '<span style="color:var(--verde);font-weight:700;">✓ Sim</span>';
   else if (valor === 'Não' || valor === 'Nao') valorFormatado = '<span style="color:var(--texto-fraco);">✗ Não</span>';
   else if (chave.includes('(R$') && valor && !isNaN(parseFloat(valor)))
@@ -368,11 +369,4 @@ function renderAtributo(chave, valor) {
       ${chaveHTML}
       <span class="atributo-valor">${valorFormatado}</span>
     </div>`;
-}
-
-function escaparHTML(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

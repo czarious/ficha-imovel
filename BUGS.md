@@ -191,6 +191,22 @@
 - **Como verificar:** grep por `escaparHTML(def.` em `p-render.js`. Se existir, avaliar se o conteúdo é de autor (confiável → remover `escaparHTML`) ou user input (não confiável → manter). Garantir que `g-definicoes.js` documenta que os textos devem usar Unicode puro, nunca HTML entities.
 - **Histórico:** 18/Jun/2026 — detectado na revisão; não corrigido (textos atuais são ASCII/Unicode puro, sem risco imediato). 18/Jun/2026 — tentativa de correção revertida: remoção do `escaparHTML` cria XSS potencial (conteúdo autor é confiável, mas escaping é defesa em profundidade sem custo). `escaparHTML(def.texto)` mantido; regra de autoria em `g-definicoes.js` (só Unicode puro, sem HTML entities) resolve o double-encoding teórico. **Status: não é bug — comportamento correto.**
 
+### BUG-020 — Valor da planilha inserido em HTML sem `escaparHTML()`
+- **Categoria:** Segurança / renderização · **Primeira vez:** 26/Dez/2026 · **Status:** corrigido
+- **Sintoma:** caracteres de HTML num campo da planilha são interpretados pelo navegador em vez de exibidos.
+- **Causa raiz:** `escaparHTML()` existia só em `p-render.js` e cobria os nomes dos campos, mas não os valores; cards, toast e popup do mapa não a usavam.
+- **Onde:** `js/p-cards.js`, `js/p-render.js`, `js/p-ui.js` (`mostrarToast`), `js/p-mapa.js` (popup).
+- **Como verificar:** em todo `innerHTML`, `insertAdjacentHTML` e `bindPopup` do portal, cada `${...}` com dado do imóvel passa por `escaparHTML()`; texto usado em `id` ou `onclick` fica restrito a `[a-z0-9-]`. Onde não há marcação, preferir `textContent`.
+- **Histórico:** 26/Dez/2026 (v0.7.9).
+
+### BUG-021 — Nome de campo da planilha usado como chave de objeto comum
+- **Categoria:** Segurança / parser · **Primeira vez:** 26/Dez/2026 · **Status:** corrigido
+- **Sintoma:** um nome reservado do JavaScript numa coluna da planilha altera objetos internos da página.
+- **Causa raiz:** o parser guardava chaves vindas do arquivo em objetos `{}`, que herdam propriedades do protótipo.
+- **Onde:** `js/p-parser.js` — `montarObjetoImovel()`.
+- **Como verificar:** todo objeto indexado por texto da planilha nasce de `dicionario()`, nunca de `{}`.
+- **Histórico:** 26/Dez/2026 (v0.7.9).
+
 ---
 
 ## Armadilhas de processo (não-código)

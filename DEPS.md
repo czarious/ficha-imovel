@@ -5,7 +5,7 @@
 > Contexto do projeto, decisões de arquitetura e regras de trabalho ficam em **CLAUDE.md** — não duplicar aqui.
 
 > Atualizar sempre que adicionar, remover ou renomear arquivo, link ou dependência.  
-> Auditado em: 18/Jun/2026 · versão portal 0.7.8 / ficha 0.7.8
+> Auditado em: 26/Dez/2026 · versão portal 0.7.9 / ficha 0.7.9
 
 ---
 
@@ -18,18 +18,18 @@
 | Arquivo | Versão atual | Última mudança relevante |
 |---------|-------------|--------------------------|
 | `f-ficha.html` | 0.7.8 | Campos Piscina e Energia solar |
-| `js/g-versao.js` | 0.7.8 | `VERSAO_PORTAL=0.7.8` / `VERSAO_ATUAL=0.7.8`; changelog v0.7.8 (Piscina, energia solar e melhorias visuais) |
+| `js/g-versao.js` | 0.7.9 | `VERSAO_PORTAL=0.7.9` / `VERSAO_ATUAL=0.7.9`; changelog v0.7.9 (correção de segurança) |
 | `js/g-definicoes.js` | 0.7.7 | Fonte única de 13 definições de termos imobiliários; expõe `DEFINICOES` e `getDefPorLabel()` |
 | `js/g-menu.js` | 0.7.2 | Badge de versão detecta ficha vs portal pelo pathname |
 | `js/g-config.js` | 0.7.1 | Constantes globais do app (APP_NOME, TOAST_KEY, Drive IDs) |
 | `js/g-geo.js` | 0.7.1 | Geocodificação via Nominatim |
-| `js/p-render.js` | 0.7.8 | renderAtributoTabela() para tabela chave/valor + renderEdificacoes() reescrito com ed-container |
-| `js/p-mapa.js` | 0.7.2 | invalidateSize() — mapa renderiza completo ao abrir |
+| `js/p-render.js` | 0.7.9 | Valores da planilha escapados (BUG-020) |
+| `js/p-mapa.js` | 0.7.9 | Título do popup escapado (BUG-020) |
 | `js/p-storage.js` | 0.7.1 | CRUD no Google Drive (list, upload, download, delete) |
-| `js/p-parser.js` | 0.7.7 | Suporte a marcador `[Edificação]`; popula `imovel.edificacoes[]`; fallback para `imovel.comodos` |
-| `js/p-ui.js` | 0.7.1 | Toasts, modais, helpers compartilhados |
+| `js/p-parser.js` | 0.7.9 | Dicionários sem protótipo (BUG-021) |
+| `js/p-ui.js` | 0.7.9 | Recebe `escaparHTML()`; toast via textContent (BUG-020) |
 | `js/p-filtros.js` | 0.7.6 | Filtro de Modalidade; tipoImovel lê de grupos['Informações Técnicas'] |
-| `js/p-cards.js` | 0.7.6 | Preço + badge Venda/Locação nos cards; tipoImovel com fallback correto |
+| `js/p-cards.js` | 0.7.9 | Valores da planilha escapados (BUG-020) |
 | `js/p-import.js` | 0.7.1 | Pipeline completo de importação (parse→valida→duplicata→salva) |
 | `js/p-acoes.js` | 0.7.1 | Copiar link, WhatsApp, excluir imóvel |
 | `css/g-global.css` | 0.7.1 | Sidebar CSS + tokens globais |
@@ -91,14 +91,14 @@
 | `g-definicoes.js` | `DEFINICOES` (objeto com 13 termos imobiliários) · `getDefPorLabel(label)` → entrada ou null | — · usado por `f-ficha.html` (tooltipInit via data-def) e `p-render.js` (renderAtributo via getDefPorLabel) |
 | `p-storage.js` | `inicializarOAuth()` `solicitarToken()` `getImoveis()` `getImovelById()` `saveImovel()` `deleteImovel()` `checkDuplicata()` `normalizarId()` | `g-config.js` |
 | `p-parser.js` | `parsearExcel()` `montarObjetoImovel()` `validarArquivo()` | `g-config.js` |
-| `p-ui.js` | `mostrarToast()` `mostrarToastPendente()` `abrirModalDuplicata()` `fecharModal()` `formatarData()` `formatarEndereco()` `obterParam()` `renderizarBotaoLogin()` `atualizarEstadoLogin()` | — |
+| `p-ui.js` | `mostrarToast()` `mostrarToastPendente()` `abrirModalDuplicata()` `fecharModal()` `escaparHTML()` `formatarData()` `formatarEndereco()` `obterParam()` `renderizarBotaoLogin()` `atualizarEstadoLogin()` | — |
 | `p-filtros.js` | `inicializarFiltros()` `aplicarFiltros()` `limparTodosFiltros()` · define `_todosImoveis` | chama `renderizarCards()` de `p-cards.js` |
-| `p-cards.js` | `renderizarCards()` `criarCard()` `navegarParaImovel()` | `p-ui.js` → `formatarData()` `formatarEndereco()` · lê `_todosImoveis` de `p-filtros.js` |
-| `p-render.js` | `renderizarFicha()` | `p-ui.js` → `formatarData()` `formatarEndereco()` |
+| `p-cards.js` | `renderizarCards()` `criarCard()` `navegarParaImovel()` | `p-ui.js` → `formatarData()` `formatarEndereco()` `escaparHTML()` · lê `_todosImoveis` de `p-filtros.js` |
+| `p-render.js` | `renderizarFicha()` | `p-ui.js` → `formatarData()` `formatarEndereco()` `escaparHTML()` |
 | `g-versao.js` | `VERSAO_PORTAL` `VERSAO_ATUAL` `CHANGELOG_PORTAL` `CHANGELOG` `CHANGELOG_GERAL` `abrirChangelogPortal()` `abrirChangelog()` | — |
 | `g-menu.js` | injeta `<aside id="sidebar">` via IIFE | lê `VERSAO_PORTAL` / `VERSAO_ATUAL` (detecta ficha por pathname) e `MENU_BASE` (globals da página) |
 | `g-geo.js` | `geocodificarEndereco(endereco)` → `{lat,lng}` ou `null` | — · usado por `f-ficha.html` (cadastro) e `p-imovel.html` (fallback) |
-| `p-mapa.js` | `renderizarMapa(...)` + `montarMapa(imovel)` (orquestra: lê coord salva → fallback geocode → desenha) | Leaflet (CDN) · `g-geo.js` · `formatarEndereco()` de `p-ui.js` · usado por `p-imovel.html` |
+| `p-mapa.js` | `renderizarMapa(...)` + `montarMapa(imovel)` (orquestra: lê coord salva → fallback geocode → desenha) | Leaflet (CDN) · `g-geo.js` · `formatarEndereco()` `escaparHTML()` de `p-ui.js` · usado por `p-imovel.html` |
 | `p-import.js` | `acionarImportacao()` + `processarArquivo(evento)` (parse → valida → duplicata → salva) | `p-parser.js` · `p-storage.js` · `p-ui.js` · chama hook `aoImportarComSucesso()` da página · usado por `index.html` e `cadastro.html` |
 | `p-acoes.js` | `copiarLink()` `renderizarBotaoWhatsApp(imovel)` `configurarBotaoExcluir(imovel)` | `mostrarToast()` [p-ui.js] · `deleteImovel()` [p-storage.js] · usado por `p-imovel.html` |
 
