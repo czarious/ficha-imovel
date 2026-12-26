@@ -1,12 +1,12 @@
-/* arquivo: g-versao.js | versao: 0.7.7 */
+/* arquivo: g-versao.js | versao: 0.7.9 */
 /* ============================================================
    g-versao.js — Controle de versão unificado do Zillow BR
    Carregado em: todas as páginas do portal e da ficha.
    ============================================================ */
 
 /* ── VERSÕES ─────────────────────────────────────────────── */
-const VERSAO_PORTAL = '0.7.8';
-const VERSAO_ATUAL  = '0.7.8'; /* ficha */
+const VERSAO_PORTAL = '0.7.9';
+const VERSAO_ATUAL  = '0.7.9'; /* ficha */
 
 /* ── CHANGELOG UNIFICADO (≥ 0.7.1) ───────────────────────────
    A partir da unificação, cada versão tem UMA entrada aqui (sem
@@ -14,6 +14,21 @@ const VERSAO_ATUAL  = '0.7.8'; /* ficha */
    CHANGELOG (ficha) e CHANGELOG_PORTAL, exibidas divididas no
    g-changelog.html. */
 const CHANGELOG_GERAL = [
+  {
+    versao: '0.7.9',
+    data:   '26/Dez/2026',
+    titulo: 'Correção de segurança no portal',
+    grupos: [
+      {
+        categoria: 'Sistema & Código',
+        itens: [
+          'Portal: todo texto vindo da planilha é tratado como texto puro nos cards, na ficha, no mapa e nas notificações',
+          'p-parser.js: nomes de campos da planilha isolados dos objetos internos do JavaScript',
+          'p-ui.js: escaparHTML() passa a morar aqui (antes em p-render.js), compartilhada por cards, ficha e mapa',
+        ]
+      }
+    ]
+  },
   {
     versao: '0.7.8',
     data:   '18/Jun/2026',

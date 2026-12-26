@@ -1,7 +1,7 @@
-/* arquivo: p-cards.js | versao: 0.7.6 */
+/* arquivo: p-cards.js | versao: 0.7.9 */
 /* ============================================================
    p-cards.js — Renderização dos cards de imóveis (index.html)
-   Depende de: p-ui.js (formatarData, formatarEndereco)
+   Depende de: p-ui.js (formatarData, formatarEndereco, escaparHTML)
    ============================================================ */
 
 function renderizarCards(imoveis) {
@@ -68,7 +68,7 @@ function criarCard(imovel) {
   const badgeClass  = modal === 'Venda' ? 'badge-venda' : modal === 'Locação' ? 'badge-aluguel' : 'badge-ambos';
   const precoHTML   = (modal || precoStr) ? `
       <div class="card-preco">
-        ${modal ? `<span class="badge-modalidade ${badgeClass}">${modal}</span>` : ''}
+        ${modal ? `<span class="badge-modalidade ${badgeClass}">${escaparHTML(modal)}</span>` : ''}
         ${precoStr ? `<span class="card-preco-valor">${precoStr}${sufixoPreco ? `<span class="card-preco-sufixo">${sufixoPreco}</span>` : ''}</span>` : ''}
       </div>` : '';
 
@@ -88,9 +88,9 @@ function criarCard(imovel) {
     .join('');
 
   const metaTags = [
-    tipoImovel  ? `<span class="meta-tag meta-tag-tipo">${tipoImovel}</span>` : '',
+    tipoImovel  ? `<span class="meta-tag meta-tag-tipo">${escaparHTML(tipoImovel)}</span>` : '',
     qtdComodos > 0 ? `<span class="meta-tag">🚪 ${qtdComodos} cômodo${qtdComodos !== 1 ? 's' : ''}</span>` : '',
-    `<span class="meta-tag">${tipoCad}</span>`
+    `<span class="meta-tag">${escaparHTML(tipoCad)}</span>`
   ].filter(Boolean).join('');
 
   card.innerHTML = `
@@ -104,17 +104,17 @@ function criarCard(imovel) {
         </svg>
         <span>Sem foto</span>
       </div>
-      ${iniciais ? `<div class="card-avatar" title="${nomeAnunciante}">${iniciais}</div>` : ''}
-      ${cep ? `<div class="card-badge">CEP ${cep}</div>` : ''}
+      ${iniciais ? `<div class="card-avatar" title="${escaparHTML(nomeAnunciante)}">${escaparHTML(iniciais)}</div>` : ''}
+      ${cep ? `<div class="card-badge">CEP ${escaparHTML(cep)}</div>` : ''}
     </div>
     <div class="card-corpo">
-      <div class="card-endereco" title="${endereco}">${endereco || 'Endereço não informado'}</div>
-      <div class="card-cidade">${cidade || '—'}</div>
+      <div class="card-endereco" title="${escaparHTML(endereco)}">${escaparHTML(endereco) || 'Endereço não informado'}</div>
+      <div class="card-cidade">${escaparHTML(cidade) || '—'}</div>
       ${precoHTML}
       <div class="card-meta">${metaTags}</div>
       <div class="card-footer">
         <span class="card-data">Importado ${formatarData(imovel.importadoEm)}</span>
-        <button class="btn-ver" data-id="${imovel.id}" onclick="navegarParaImovel(event)">
+        <button class="btn-ver" data-id="${escaparHTML(imovel.id)}" onclick="navegarParaImovel(event)">
           Ver ficha →
         </button>
       </div>

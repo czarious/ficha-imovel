@@ -1,4 +1,4 @@
-/* arquivo: p-mapa.js | versao: 0.7.2 */
+/* arquivo: p-mapa.js | versao: 0.7.9 */
 /* ============================================================
    p-mapa.js — Camada de renderização do mapa (Portal)
    Provedor atual: Leaflet + tiles OpenStreetMap (grátis, sem chave).
@@ -46,7 +46,7 @@ function renderizarMapa(idElemento, lat, lng, titulo = '') {
   }).addTo(mapa);
 
   const marcador = L.marker([xlat, xlng]).addTo(mapa);
-  if (titulo) marcador.bindPopup(titulo);
+  if (titulo) marcador.bindPopup(escaparHTML(titulo)); /* Leaflet lê o popup como HTML */
 
   setTimeout(() => mapa.invalidateSize(), 200);
 
@@ -57,7 +57,7 @@ function renderizarMapa(idElemento, lat, lng, titulo = '') {
  * Orquestra o mapa de um imóvel: prefere lat/lng salvos no Excel; arquivos
  * antigos sem coordenada caem no geocode na hora. Só revela a seção se desenhar.
  *
- * Depende de: geocodificarEndereco() [g-geo.js] e formatarEndereco() [p-ui.js].
+ * Depende de: geocodificarEndereco() [g-geo.js] e formatarEndereco(), escaparHTML() [p-ui.js].
  *
  * @param {Object} imovel — objeto imóvel (com .localizacao)
  * @param {string} [idSecao='secao-mapa'] — seção a revelar quando o mapa desenha

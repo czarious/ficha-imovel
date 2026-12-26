@@ -1,4 +1,4 @@
-/* arquivo: p-ui.js | versao: 0.7.1 */
+/* arquivo: p-ui.js | versao: 0.7.9 */
 /* ============================================================
    p-ui.js — Utilitários de interface
    Zillow BR Portal | Responsabilidade: modais, toasts, login, helpers
@@ -22,9 +22,12 @@ function mostrarToast(mensagem, tipo = '', icone = '') {
 
   const toast = document.createElement('div');
   toast.className = `toast ${tipo}`.trim();
-  toast.innerHTML = icone
-    ? `<span>${icone}</span><span>${mensagem}</span>`
-    : `<span>${mensagem}</span>`;
+  /* textContent: a mensagem é sempre texto, nunca HTML */
+  [icone, mensagem].filter(Boolean).forEach(texto => {
+    const span = document.createElement('span');
+    span.textContent = texto;
+    toast.appendChild(span);
+  });
 
   container.appendChild(toast);
 
@@ -140,6 +143,19 @@ function atualizarEstadoLogin() {
 /* ----------------------------------------------------------------
    HELPERS gerais
    ---------------------------------------------------------------- */
+
+/**
+ * Escapa texto para uso dentro de HTML (conteúdo ou atributo entre aspas).
+ * Obrigatório em todo valor vindo da planilha que entra em innerHTML.
+ * @param {string} str
+ * @returns {string}
+ */
+function escaparHTML(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
 /**
  * Formata uma string ISO de data para pt-BR legível.
